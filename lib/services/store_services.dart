@@ -1,49 +1,42 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_seller/const/const.dart';
 
 class StoreServices {
-  static getProfile(uid) {
+  static Future<QuerySnapshot<Map<String, dynamic>>> getProfile(String uid) {
     return firestore
         .collection(vendorController)
         .where('id', isEqualTo: uid)
         .get();
   }
 
-  static getMessage(uid) {
+  static Stream<DocumentSnapshot<Map<String, dynamic>>> streamVendor(
+      String uid) {
+    return firestore.collection(vendorController).doc(uid).snapshots();
+  }
+
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getMessage(String uid) {
     return firestore
         .collection(chatsCollection)
-        .where('toId', isEqualTo: uid)
+        .where('users.$uid', isEqualTo: null)
         .snapshots();
   }
 
-  static getOrder(uid) {
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getOrder(String uid) {
     return firestore
         .collection(orderCollection)
         .where('vendors', arrayContains: uid)
         .snapshots();
   }
 
-  static getProduct(uid) {
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getProduct(String uid) {
     return firestore
         .collection(productCollection)
         .where('vendor_id', isEqualTo: uid)
         .snapshots();
   }
 
-  static getPopularProduct(uid) async {
-    firestore
-        .collection(productCollection)
-        .where('id', isEqualTo: uid)
-        .orderBy('p_wishlist'.length);
-  }
-
-  static getAllMessage() {
-    return firestore
-        .collection(chatsCollection)
-        .where('toId', isEqualTo: currentUser!.uid)
-        .snapshots();
-  }
-
-  static getUserMessage(docId) {
+  static Stream<QuerySnapshot<Map<String, dynamic>>> getUserMessage(
+      String docId) {
     return firestore
         .collection(chatsCollection)
         .doc(docId)

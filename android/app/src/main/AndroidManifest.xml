@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.e_commerce_seller">
    <application
-        android:label="MRG Admin"
+        android:label="UrbanCart Admin"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

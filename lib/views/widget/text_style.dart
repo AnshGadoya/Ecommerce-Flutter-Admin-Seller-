@@ -1,9 +1,39 @@
 import 'package:emart_seller/const/const.dart';
 
-Widget normalText({text, color = Colors.white, size = 14.0}) {
-  return "$text".text.color(color).size(size).make();
+Widget normalText({
+  required String text,
+  Color color = white,
+  double size = 14.0,
+  int? maxLines,
+  TextOverflow? overflow,
+}) {
+  return Text(
+    text,
+    maxLines: maxLines,
+    overflow: overflow,
+    style: TextStyle(
+      color: color,
+      fontSize: size,
+      fontWeight: FontWeight.w400,
+    ),
+  );
 }
 
-Widget boldText({text, color = Colors.white, size = 14.0}) {
-  return "$text".text.semiBold.color(color).size(size).make();
+Widget boldText({
+  required String text,
+  Color color = white,
+  double size = 14.0,
+  int? maxLines,
+  TextOverflow? overflow,
+}) {
+  return Text(
+    text,
+    maxLines: maxLines,
+    overflow: overflow,
+    style: TextStyle(
+      color: color,
+      fontSize: size,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 }

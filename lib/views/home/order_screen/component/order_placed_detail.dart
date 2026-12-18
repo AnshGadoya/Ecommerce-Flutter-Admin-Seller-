@@ -1,26 +1,64 @@
 import 'package:emart_seller/const/const.dart';
-import 'package:emart_seller/views/widget/text_style.dart';
 
-Widget orderPlaceDetails({title1, title2, d1, d2}) {
+Widget orderPlaceDetails({
+  required String title1,
+  required String title2,
+  required String d1,
+  required String d2,
+  Color d1Color = slateText,
+  Color d2Color = slateText,
+}) {
   return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            boldText(text: "$title1", color: purpleColor),
-            boldText(text: "$d1", color: red),
-          ],
-        ),
-        SizedBox(
-          width: 150,
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              boldText(text: "$title2", color: purpleColor),
-              boldText(text: "$d2", color: red),
+              Text(
+                title1,
+                style: const TextStyle(
+                  color: mutedText,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                d1,
+                style: TextStyle(
+                  color: d1Color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title2,
+                style: const TextStyle(
+                  color: mutedText,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                d2,
+                style: TextStyle(
+                  color: d2Color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),

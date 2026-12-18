@@ -1,4 +1,4 @@
-const appname = "MRG Seller App",
+const appname = "UrbanCart Seller App",
     login = "Login",
     logout = 'Logout',
     welcome = "Hi, Welcome to",
@@ -19,7 +19,7 @@ const appname = "MRG Seller App",
     chats = "Chats",
     shopSetting = "Shop Setting",
     anyProblem = "In case of any difficulty, contact administration",
-    credit = "@MRG";
+    credit = "@ANSH";
 
 const nameHint = "eg. Vendor Name",
     name = "user name",

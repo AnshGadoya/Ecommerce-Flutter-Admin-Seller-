@@ -1,8 +1,9 @@
 import 'package:emart_seller/const/const.dart';
 
-Widget loadingIndicator({circlecolor = purpleColor}) {
+Widget loadingIndicator({Color circlecolor = indigoAccent}) {
   return Center(
     child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation(circlecolor)),
+      valueColor: AlwaysStoppedAnimation<Color>(circlecolor),
+    ),
   );
 }

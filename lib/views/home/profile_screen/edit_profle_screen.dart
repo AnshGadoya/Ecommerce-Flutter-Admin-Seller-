@@ -1,147 +1,243 @@
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controller/profile_controller.dart';
-import 'package:emart_seller/views/home/profile_screen/profile_screen.dart';
+import 'package:emart_seller/views/widget/app_network_image.dart';
+import 'package:emart_seller/views/widget/common_textfield.dart';
 import 'package:emart_seller/views/widget/loading_indicator.dart';
+import 'package:emart_seller/views/widget/ourButton.dart';
 import 'package:get/get.dart';
-
-import '../../widget/common_textfield.dart';
-import '../../widget/text_style.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final String? username;
-  const EditProfileScreen({Key? key, this.username}) : super(key: key);
+  const EditProfileScreen({super.key, this.username});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
-  var profilecontroller = Get.find<ProfileController>();
+  final ProfileController profilecontroller = Get.find<ProfileController>();
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void initState() {
-    profilecontroller.nameController.text = widget.username!;
     super.initState();
+    profilecontroller.nameController.text =
+        widget.username ?? profilecontroller.nameController.text;
+    profilecontroller.oldpassController.clear();
+    profilecontroller.newpassController.clear();
+  }
+
+  Future<void> _saveProfile() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
+    profilecontroller.isLoading(true);
+
+    try {
+      if (profilecontroller.profileImg.value.isNotEmpty) {
+        await profilecontroller.uploadImage();
+      } else {
+        profilecontroller.profileImgLink =
+            (profilecontroller.vendorData['imageUrl'] ?? '').toString();
+      }
+
+      final oldPass = profilecontroller.oldpassController.text;
+      final newPass = profilecontroller.newpassController.text;
+
+      if (oldPass.isNotEmpty || newPass.isNotEmpty) {
+        if (oldPass.isEmpty || newPass.length < 6) {
+          profilecontroller.isLoading(false);
+          if (mounted) {
+            VxToast.show(context,
+                msg: 'Enter current password and new password (6+ chars)');
+          }
+          return;
+        }
+        final emailAddr = (profilecontroller.vendorData['email'] ??
+                auth.currentUser?.email ??
+                '')
+            .toString();
+        final ok = await profilecontroller.changeAuthPass(
+          email: emailAddr,
+          password: oldPass,
+          newPassword: newPass,
+        );
+        if (!ok) {
+          profilecontroller.isLoading(false);
+          if (mounted) {
+            VxToast.show(context, msg: "Current password is incorrect");
+          }
+          return;
+        }
+        await profilecontroller.updateProfile(
+          imgUrl: profilecontroller.profileImgLink,
+          password: newPass,
+          name: profilecontroller.nameController.text,
+        );
+      } else {
+        await profilecontroller.updateProfile(
+          imgUrl: profilecontroller.profileImgLink,
+          name: profilecontroller.nameController.text,
+        );
+      }
+
+      if (mounted) {
+        VxToast.show(context, msg: "Profile Updated");
+        Get.back();
+      }
+    } catch (e) {
+      profilecontroller.isLoading(false);
+      if (mounted) VxToast.show(context, msg: e.toString());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final existingImg =
+        (profilecontroller.vendorData['imageUrl'] ?? '').toString();
+
     return Obx(
       () => Scaffold(
-        backgroundColor: purpleColor,
+        backgroundColor: scaffoldBg,
         appBar: AppBar(
-          title: boldText(text: editProfile, size: 18.0),
-          actions: [
-            profilecontroller.isLoading.value
-                ? loadingIndicator(circlecolor: white)
-                : TextButton(
-                    onPressed: () async {
-                      FocusScope.of(context).unfocus();
-                      profilecontroller.isLoading(true);
-
-                      //if image is not selected
-                      if (profilecontroller.profileImg.value.isNotEmpty) {
-                        await profilecontroller.uploadImage();
-                      } else {
-                        profilecontroller.profileImgLink =
-                            profilecontroller.snapshotData['imageUrl'];
-                      }
-
-                      //if old pass match with data base
-                      if (profilecontroller.snapshotData['password'] ==
-                          profilecontroller.oldpassController.text) {
-                        await profilecontroller.changeAuthPass(
-                            email: profilecontroller.snapshotData['email'],
-                            password: profilecontroller.oldpassController.text,
-                            newPassword:
-                                profilecontroller.newpassController.text);
-
-                        await profilecontroller.updateProfile(
-                            imgUrl: profilecontroller.profileImgLink,
-                            password: profilecontroller.newpassController.text,
-                            name: profilecontroller.nameController.text);
-                        VxToast.show(context, msg: "Profile Updated");
-                        Get.offAll(() => const ProfileScreen());
-                      } else if (profilecontroller
-                              .oldpassController.text.isEmptyOrNull &&
-                          profilecontroller
-                              .oldpassController.text.isEmptyOrNull) {
-                        await profilecontroller.updateProfile(
-                            imgUrl: profilecontroller.profileImgLink,
-                            password:
-                                profilecontroller.snapshotData['password'],
-                            name: profilecontroller.nameController.text);
-                        log("=========>fail");
-                        VxToast.show(context, msg: "Profile Updated");
-                      } else {
-                        VxToast.show(context, msg: "Wrong Old password");
-                        profilecontroller.isLoading(false);
-                      }
-                    },
-                    child: boldText(text: save)),
-            5.widthBox
-          ],
+          leading: const BackButton(color: slateText),
+          title: const Text(
+            editProfile,
+            style: TextStyle(
+              color: slateText,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Divider(height: 1, color: cardBorder),
+          ),
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(8.0),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: profilecontroller.isLoading.value
+                ? SizedBox(height: 48, child: loadingIndicator())
+                : commonButton(
+                    title: 'Save Changes',
+                    onPress: _saveProfile,
+                  ),
+          ),
+        ),
+        body: Form(
+          key: _formKey,
           child: SingleChildScrollView(
-            child: Column(children: [
-              profilecontroller.snapshotData['imageUrl'] == '' &&
-                      profilecontroller.profileImg.isEmpty
-                  ? Image.asset(
-                      imgProduct,
-                      fit: BoxFit.fill,
-                      width: 115,
-                    ).box.roundedFull.clip(Clip.antiAlias).make()
-                  :
-                  //if data is not empty but controller is empty
-                  profilecontroller.snapshotData['imageUrl'] != '' &&
-                          profilecontroller.profileImg.isEmpty
-                      ? Image.network(
-                          profilecontroller.snapshotData['imageUrl'],
-                          fit: BoxFit.cover,
-                          width: 115,
-                        ).box.roundedFull.clip(Clip.antiAlias).make()
-                      : Image.file(
-                          File(profilecontroller.profileImg.value),
-                          fit: BoxFit.cover,
-                          width: 115,
-                        ).box.roundedFull.clip(Clip.antiAlias).make(),
-              10.heightBox,
-              ElevatedButton(
-                  onPressed: () {
-                    profilecontroller.changeImage(context);
-                  },
-                  child: normalText(text: changeImage, color: fontGrey)),
-              10.heightBox,
-              Divider(
-                color: white,
-              ),
-              customTextField(
-                  label: name,
-                  hint: "${profilecontroller.nameController.text}",
-                  ispass: false,
-                  controller: profilecontroller.nameController),
-              15.heightBox,
-              Align(
-                  alignment: Alignment.centerLeft,
-                  child: boldText(text: "Change Your Password")),
-              10.heightBox,
-              customTextField(
-                  label: password,
-                  hint: passHint,
-                  ispass: false,
-                  controller: profilecontroller.oldpassController),
-              15.heightBox,
-              customTextField(
-                  label: confirmpassword,
-                  hint: passHint,
-                  ispass: false,
-                  controller: profilecontroller.newpassController),
-            ]),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: cardBorder),
+                  ),
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(50),
+                        child: profilecontroller.profileImg.value.isNotEmpty
+                            ? Image.file(
+                                File(profilecontroller.profileImg.value),
+                                width: 96,
+                                height: 96,
+                                fit: BoxFit.cover,
+                              )
+                            : existingImg.isNotEmpty
+                                ? appNetworkImage(
+                                    existingImg,
+                                    width: 96,
+                                    height: 96,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Container(
+                                    width: 96,
+                                    height: 96,
+                                    color: indigoSoft,
+                                    child: const Icon(
+                                      Icons.person_rounded,
+                                      size: 46,
+                                      color: indigoAccent,
+                                    ),
+                                  ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: indigoAccent,
+                          side: const BorderSide(color: indigoAccent),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        onPressed: () =>
+                            profilecontroller.changeImage(context),
+                        icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                        label: const Text(changeImage),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      customTextField(
+                        label: 'Vendor Name',
+                        hint: nameHint,
+                        controller: profilecontroller.nameController,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Name is required'
+                            : null,
+                      ),
+                      const Divider(height: 28),
+                      const Text(
+                        "Change Password (Optional)",
+                        style: TextStyle(
+                          color: slateText,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        "Leave blank to keep your current password",
+                        style: TextStyle(color: mutedText, fontSize: 12),
+                      ),
+                      const SizedBox(height: 14),
+                      customTextField(
+                        label: 'Current Password',
+                        hint: passHint,
+                        ispass: true,
+                        controller: profilecontroller.oldpassController,
+                      ),
+                      const SizedBox(height: 14),
+                      customTextField(
+                        label: 'New Password',
+                        hint: passHint,
+                        ispass: true,
+                        controller: profilecontroller.newpassController,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,12 +1,28 @@
 import 'package:flutter/material.dart';
 
-const purpleColor = Color.fromRGBO(46, 41, 78, 1);
-const white = Color.fromRGBO(255, 255, 255, 1);
-const lightGrey = Color.fromRGBO(239, 239, 239, 1);
-const darkGrey = Color.fromRGBO(112, 112, 112, 1);
-const fontGrey = Color.fromRGBO(73, 73, 73, 1);
-const textfieldGrey = Color.fromRGBO(209, 209, 209, 1);
-const golden = Color.fromRGBO(248, 181, 91, 1);
-const red = Color.fromRGBO(255, 115, 115, 1.0);
-const green = Color.fromRGBO(52, 168, 83, 1.0);
-const bb = Color.fromRGBO(66, 21, 21, 1);
+// Core brand & legacy aliases
+const purpleColor = Color(0xFF2E294E);
+const white = Color(0xFFFFFFFF);
+const lightGrey = Color(0xFFF1F5F9);
+const darkGrey = Color(0xFF64748B);
+const fontGrey = Color(0xFF1E293B);
+const textfieldGrey = Color(0xFFCBD5E1);
+const golden = Color(0xFFF59E0B);
+const red = Color(0xFFEF4444);
+const green = Color(0xFF10B981);
+const bb = Color(0xFF421515);
+
+// Modern Admin/Seller Studio palette
+const scaffoldBg = Color(0xFFF8FAFC);
+const cardBg = Color(0xFFFFFFFF);
+const cardBorder = Color(0xFFE2E8F0);
+const indigoAccent = Color(0xFF4F46E5);
+const indigoSoft = Color(0xFFEEF2FF);
+const emeraldSoft = Color(0xFFECFDF5);
+const amberColor = Color(0xFFF59E0B);
+const amberSoft = Color(0xFFFFFBEB);
+const roseSoft = Color(0xFFFEF2F2);
+const skyColor = Color(0xFF0EA5E9);
+const skySoft = Color(0xFFF0F9FF);
+const slateText = Color(0xFF0F172A);
+const mutedText = Color(0xFF64748B);

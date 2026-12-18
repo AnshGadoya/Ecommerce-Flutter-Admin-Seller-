@@ -1,12 +1,33 @@
 import 'package:emart_seller/const/const.dart';
-import 'package:emart_seller/views/widget/text_style.dart';
 
-Widget commonButton({title, color = purpleColor, onPress}) {
-  return ElevatedButton(
+Widget commonButton({
+  required String title,
+  VoidCallback? onPress,
+  Color color = indigoAccent,
+  Color textColor = white,
+  double height = 48,
+}) {
+  return SizedBox(
+    width: double.infinity,
+    height: height,
+    child: ElevatedButton(
       style: ElevatedButton.styleFrom(
-         // primary: color,
         backgroundColor: color,
-          padding: const EdgeInsets.all(12)),
+        foregroundColor: textColor,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
       onPressed: onPress,
-      child: boldText(text: title, size: 16.0));
+      child: Text(
+        title,
+        style: TextStyle(
+          color: textColor,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  );
 }

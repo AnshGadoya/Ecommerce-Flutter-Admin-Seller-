@@ -7,49 +7,68 @@ import 'package:get/get.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
   await Firebase.initializeApp();
   runApp(const MyApp());
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
+  bool isLogin = false;
+
   @override
   void initState() {
-    checkUser();
     super.initState();
-  }
-
-  var isLogin = false;
-
-  checkUser() async {
+    isLogin = auth.currentUser != null;
     auth.authStateChanges().listen((User? user) {
-      if (user == null && mounted) {
-        isLogin = false;
-      } else {
-        isLogin = true;
-      }
-      setState(() {});
+      if (!mounted) return;
+      setState(() {
+        isLogin = user != null;
+      });
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // log("==============>${currentUser!.uid}");
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       title: appname,
+      defaultTransition: Transition.rightToLeftWithFade,
+      transitionDuration: const Duration(milliseconds: 280),
       theme: ThemeData(
-          useMaterial3: true,
-          primarySwatch: Colors.blue,
-          appBarTheme:
-              const AppBarTheme(color: Colors.transparent, elevation: 0.0,),),
+        useMaterial3: true,
+        scaffoldBackgroundColor: scaffoldBg,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: indigoAccent,
+          primary: indigoAccent,
+          secondary: purpleColor,
+          surface: cardBg,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: cardBg,
+          foregroundColor: slateText,
+          elevation: 0,
+          scrolledUnderElevation: 0.5,
+          centerTitle: false,
+        ),
+        cardTheme: CardThemeData(
+          color: cardBg,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: cardBorder),
+          ),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: cardBorder,
+          thickness: 1,
+        ),
+      ),
       home: isLogin ? const Home() : const LoginScreen(),
     );
   }
