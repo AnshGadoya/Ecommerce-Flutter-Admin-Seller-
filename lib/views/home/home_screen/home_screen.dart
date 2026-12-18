@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/views/widget/app_network_image.dart';
 import 'package:emart_seller/services/store_services.dart';
 import 'package:emart_seller/views/home/product_screen/product_detail.dart';
 import 'package:emart_seller/views/widget/appbar_widget.dart';
@@ -72,8 +73,10 @@ class HomeScreen extends StatelessWidget {
                                           data: data[index],
                                         ));
                                   },
-                                  leading: Image.network(
-                                    data[index]['p_images'][0],
+                                  leading: appNetworkImage(
+                                    (data[index]['p_images'] as List).isNotEmpty
+                                        ? data[index]['p_images'][0]
+                                        : '',
                                     width: 100,
                                     height: 100,
                                     fit: BoxFit.cover,

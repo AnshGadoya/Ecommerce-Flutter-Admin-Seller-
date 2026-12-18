@@ -1,14 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart_seller/const/const.dart';
 import 'package:emart_seller/controller/home_controller.dart';
 import 'package:emart_seller/models/category_model.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart';
 
 class ProductController extends GetxController {
   var isloading = false.obs;
@@ -54,8 +53,12 @@ class ProductController extends GetxController {
 
   pickImage(index, context) async {
     try {
-      final img = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, imageQuality: 80);
+      final img = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 35,
+        maxWidth: 800,
+        maxHeight: 800,
+      );
       if (img == null) {
         return;
       } else {
@@ -70,13 +73,8 @@ class ProductController extends GetxController {
     pImagesLinks.clear();
     for (var item in pImagesList) {
       if (item != null) {
-        var filename = basename(item.path);
-        var destination =
-            'images/vendors/${"CG3UdAEK1dcjWPYuASp3zSmyxh02"}/$filename';
-        Reference ref = FirebaseStorage.instance.ref().child(destination);
-        await ref.putFile(item);
-        var n = await ref.getDownloadURL();
-        pImagesLinks.add(n);
+        final bytes = await (item as File).readAsBytes();
+        pImagesLinks.add('data:image/jpeg;base64,${base64Encode(bytes)}');
       }
     }
   }
@@ -97,7 +95,7 @@ class ProductController extends GetxController {
       'p_quentity': pQuentityController.text,
       'p_seller': Get.find<HomeController>().userName,
       'p_rating': '5.0',
-      'vendor_id': currentUser!.uid,
+      'vendor_id': auth.currentUser?.uid ?? '',
       'featured_id': ''
     });
     isloading(false);

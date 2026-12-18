@@ -1,4 +1,5 @@
 import 'package:emart_seller/const/const.dart';
+import 'package:emart_seller/views/widget/app_network_image.dart';
 import 'package:emart_seller/views/widget/text_style.dart';
 
 class ProductDetail extends StatelessWidget {
@@ -25,7 +26,7 @@ class ProductDetail extends StatelessWidget {
               aspectRatio: 16 / 9,
               viewportFraction: 1.0,
               itemBuilder: (context, index) {
-                return Image.network(
+                return appNetworkImage(
                   data["p_images"][index],
                   width: double.infinity,
                   fit: BoxFit.fill,
