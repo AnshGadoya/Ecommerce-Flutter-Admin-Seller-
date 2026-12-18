@@ -9,7 +9,7 @@ class AuthController extends GetxController {
   var obscureConfirmPassword = true.obs;
 
   final passController = TextEditingController();
-  final emailController = TextEditingController();
+  final emailController = TextEditingController(text: 'vn@gmail.com');
 
   Future<bool> _isVendorAccount(String uid) async {
     final doc = await firestore.collection(vendorController).doc(uid).get();
@@ -118,7 +118,7 @@ class AuthController extends GetxController {
   Future<void> signoutMethod(BuildContext context) async {
     try {
       await auth.signOut();
-      emailController.clear();
+      emailController.text = 'vn@gmail.com';
       passController.clear();
     } catch (e) {
       if (context.mounted) {
